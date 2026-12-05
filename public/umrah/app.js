@@ -43,6 +43,7 @@
       dok: {},           // medan maklumat penting
       arSize: 26,
       counters: {},
+      jadual: [],        // { id, tarikh, masa, aktiviti, lokasi, catatan, done }
     };
   }
   let S;
@@ -131,6 +132,12 @@
   window.addEventListener("hashchange", render);
 
   /* ================= UTAMA ================= */
+  function nextJadual() {
+    const now = new Date();
+    return [...S.jadual].filter((j) => !j.done && j.tarikh)
+      .sort(jadualSort)
+      .find((j) => new Date(`${j.tarikh}T${j.masa || "23:59"}`) >= new Date(now.getTime() - 30 * 60000));
+  }
   routes[""] = () => {
     setHeader(D.brand.app);
     const nama = S.profil.nama ? `Assalamualaikum, ${esc(S.profil.nama)}` : "Assalamualaikum";
@@ -141,6 +148,8 @@
       else if (diff === 0) count = `<div class="count"><b>Hari ini</b> berangkat. Selamat jalan!</div>`;
       else if (S.dok.balik_tarikh && new Date(S.dok.balik_tarikh) >= new Date(today())) count = `<div class="count">Hari ke-<b>${1 - diff}</b> di Tanah Suci</div>`;
     }
+    const nx = nextJadual();
+    const next = nx ? `<a class="next" href="#/jadual"><small>Program seterusnya${nx.tarikh === today() ? " · hari ini" : " · " + fmtDate(nx.tarikh)}</small><b>${nx.masa ? esc(nx.masa) + " · " : ""}${esc(nx.aktiviti)}</b></a>` : "";
     const ck = S.checklist; const ckDone = ck.filter((c) => c.done).length;
     const doaDone = S.doa.filter((d) => d.done).length;
     const am = amalScore(today());
@@ -148,25 +157,158 @@
     const tiles = [
       ["#/panduan", "🕋", "Panduan Umrah", "Langkah demi langkah"],
       ["#/bacaan", "📖", "Bacaan & Doa", `${D.bacaan.length} bacaan`],
+      ["#/jadual", "🗓️", "Jadual Program", S.jadual.length ? `${S.jadual.length} aktiviti` : "Isi ikut pakej anda"],
       ["#/checklist", "🧳", "Checklist Barang", `${ckDone}/${ck.length} siap`],
       ["#/amal", "✅", "Mutaba'ah Amal", `Hari ini ${am.pct}%`],
       ["#/doa", "🤲", "Kiriman Doa", `${doaDone}/${S.doa.length} didoakan`],
       ["#/belanja", "💰", "Perbelanjaan", rm(totalB)],
       ["#/dokumen", "🗂️", "Maklumat Penting", "Hotel, flight, visa..."],
       ["#/kaunter", "🔢", "Kaunter Tawaf & Sa'ie", "Kira pusingan"],
+      ["#/hubungi", "📞", "Hubungi Mantop", "Hotline Cawangan Ipoh"],
     ];
+    const pk = D.pakej, utama = pk.tokoh.find((t) => t.foto);
     view.innerHTML = `
       <section class="hero">
-        <div class="brand">${esc(D.brand.name)}</div>
+        <div class="hero-top">
+          <img class="logo" src="${D.brand.logo}" alt="${esc(D.brand.name)}">
+          <div><div class="brand">${esc(D.brand.name)}</div><div class="cawangan">${esc(D.brand.cawangan)}</div></div>
+        </div>
         <h2>${nama}</h2>
-        <p>${esc(D.brand.tagline)}</p>
-        ${count}
+        <p class="slogan">“${esc(D.brand.tagline)}”</p>
+        ${count}${next}
       </section>
       <div class="tiles">
         ${tiles.map(([h, i, t, s]) => `<a class="tile" href="${h}"><span class="i">${i}</span><b>${t}</b><small>${esc(s)}</small></a>`).join("")}
       </div>
-      <p class="foot">${esc(D.brand.name)} · Data anda disimpan dalam telefon ini sahaja</p>`;
+      <a class="cta" href="#/pakej">
+        ${utama ? `<img src="${utama.foto}" alt="${esc(utama.nama)}">` : ""}
+        <div class="grow">
+          <small>${esc(pk.tajukCTA)}</small>
+          <b>${esc(pk.nama)}</b>
+          <span>${esc(pk.ringkasCTA)}</span>
+          <em>Baca lanjut & hubungi kami ›</em>
+        </div>
+      </a>
+      <p class="foot">${esc(D.brand.name)} · ${esc(D.brand.cawangan)}<br>Data anda disimpan dalam telefon ini sahaja</p>`;
   };
+
+  /* ================= PAKEJ & HUBUNGI ================= */
+  const waLink = (tel) => `https://wa.me/${tel}?text=${encodeURIComponent(D.waMesej)}`;
+  function hotlineHTML() {
+    return `<div class="card hotline"><h3>📞 Hubungi Kami</h3>
+      <p class="muted" style="margin-top:0">${esc(D.brand.name)} · ${esc(D.brand.cawangan)}</p>
+      ${D.hotline.map((h) => `<div class="hl">
+        <div class="grow"><b>${esc(h.nama)}</b><br><span class="muted">${esc(h.papar)}</span></div>
+        <a class="btn sec sm" href="tel:+${h.tel}">📞 Panggil</a>
+        <a class="btn sm wa" href="${waLink(h.tel)}" target="_blank" rel="noopener">WhatsApp</a>
+      </div>`).join("")}</div>`;
+  }
+  routes.hubungi = () => {
+    setHeader("Hubungi Mantop", "#/lagi");
+    view.innerHTML = `<div class="card" style="text-align:center"><img src="${D.brand.logo}" alt="" style="width:120px"><p class="slogan-d">“${esc(D.brand.tagline)}”</p></div>${hotlineHTML()}
+      <a class="list-link" href="#/pakej"><span class="num">🕋</span><b class="grow">Pakej ${esc(D.pakej.nama)}</b><span class="chev">›</span></a>`;
+  };
+  routes.pakej = () => {
+    setHeader(D.pakej.nama, "#/");
+    const pk = D.pakej;
+    view.innerHTML = `
+      <img class="poster" src="${pk.poster}" alt="Poster ${esc(pk.nama)}" id="poster">
+      <div class="card pakej-head">
+        <small>Pakej ${esc(pk.tempoh)}</small>
+        <h2>${esc(pk.nama)}</h2>
+        <div class="harga">Hanya <b>${esc(pk.harga)}</b></div>
+        <p class="slogan-d">“${esc(D.brand.tagline)}”</p>
+      </div>
+      <div class="card story">${pk.cerita.map((c) => `<p>${esc(c)}</p>`).join("")}</div>
+      <div class="sec-title">Percuma ziarah ${pk.ziarah.length} bandar</div>
+      <div class="ziarah">${pk.ziarah.map((z) => `<span>📍 ${esc(z)}</span>`).join("")}</div>
+      <div class="sec-title">Kelebihan pakej</div>
+      <div class="kelebihan">${pk.kelebihan.map(([i, t, d]) => `<div><span class="i">${i}</span><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join("")}</div>
+      <div class="sec-title">Bersama</div>
+      <div class="card">${pk.tokoh.map((t) => `<div class="tokoh">${t.foto ? `<img src="${t.foto}" alt="">` : `<span class="ph">👤</span>`}<div><b>${esc(t.nama)}</b><br><span class="muted">${esc(t.peranan)}</span></div></div>`).join("")}</div>
+      ${hotlineHTML()}`;
+    $("#poster").onclick = () => {
+      const v = document.createElement("div"); v.className = "viewer";
+      v.innerHTML = `<img src="${pk.poster}" alt=""><button class="btn sm">Tutup ✕</button>`;
+      v.onclick = () => v.remove(); document.body.appendChild(v);
+    };
+  };
+
+  /* ================= JADUAL PROGRAM ================= */
+  const jadualSort = (a, b) => (a.tarikh || "9999").localeCompare(b.tarikh || "9999") || (a.masa || "99").localeCompare(b.masa || "99");
+  const LOKASI = ["Lapangan Terbang", "Hotel", "Masjidil Haram", "Masjid Nabawi", "Makkah", "Madinah", "Jeddah", "Thoif", "Badar", "Masjid Quba'", "Bukit Uhud", "Jabal Rahmah", "Bir Ali (Miqat)"];
+  routes.jadual = () => {
+    setHeader("Jadual Program", "#/lagi");
+    const list = [...S.jadual].sort(jadualSort);
+    const byDate = {};
+    list.forEach((j) => (byDate[j.tarikh] = byDate[j.tarikh] || []).push(j));
+    const hariKe = (d) => {
+      if (!S.dok.pergi_tarikh || !d) return "";
+      const n = Math.round((new Date(d + "T12:00:00") - new Date(S.dok.pergi_tarikh + "T12:00:00")) / 864e5) + 1;
+      return n >= 1 ? `Hari ${n} · ` : "";
+    };
+    const nx = nextJadual();
+    view.innerHTML = `
+      <div class="card muted" style="font-size:14px">Setiap pakej berbeza. Masukkan jadual anda sendiri mengikut taklimat atau jadual yang diberi oleh mutawwif.${S.dok.pergi_tarikh ? "" : ` <a href="#/dokumen">Isi tarikh berlepas</a> untuk paparan "Hari 1, Hari 2...".`}</div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn emas grow" id="add">+ Tambah aktiviti</button>
+        ${list.length ? `<button class="btn sec" id="share">Kongsi</button>` : ""}
+      </div>
+      ${list.length ? Object.entries(byDate).map(([d, items]) => `
+        <div class="sec-title ${d === today() ? "today" : ""}">${hariKe(d)}${d ? `${HARI[new Date(d + "T12:00:00").getDay()]}, ${fmtDate(d)}` : "Tiada tarikh"}${d === today() ? " · HARI INI" : ""}</div>
+        <div class="card" style="padding:4px 14px">${items.map((j) => `
+          <div class="jd ${j.done ? "done" : ""} ${nx && nx.id === j.id ? "nx" : ""}">
+            <input type="checkbox" data-done="${j.id}" ${j.done ? "checked" : ""} aria-label="Selesai">
+            <div class="masa">${esc(j.masa || "–")}</div>
+            <div class="grow" data-edit="${j.id}">
+              <div class="nm">${esc(j.aktiviti)}</div>
+              ${j.lokasi ? `<div class="muted" style="font-size:13px">📍 ${esc(j.lokasi)}</div>` : ""}
+              ${j.catatan ? `<div class="muted" style="font-size:13px;white-space:pre-wrap">${esc(j.catatan)}</div>` : ""}
+            </div>
+            <button class="icon-btn" data-edit="${j.id}" aria-label="Ubah">✏️</button>
+          </div>`).join("")}</div>`).join("")
+      : `<div class="empty"><div class="i">🗓️</div>Belum ada jadual. Tekan <b>+ Tambah aktiviti</b> untuk mula, contohnya "Berkumpul di lapangan terbang", "Ziarah Thoif" atau "Tawaf wada'".</div>`}`;
+    $("#add").onclick = () => jadualForm();
+    view.querySelectorAll("[data-edit]").forEach((el) => (el.onclick = () => jadualForm(S.jadual.find((j) => j.id === el.dataset.edit))));
+    view.querySelectorAll("[data-done]").forEach((cb) => (cb.onchange = () => { S.jadual.find((j) => j.id === cb.dataset.done).done = cb.checked; save(); routes.jadual(); }));
+    const sh = $("#share");
+    if (sh) sh.onclick = () => {
+      const txt = `Jadual Program Umrah\n` + Object.entries(byDate).map(([d, items]) =>
+        `\n${hariKe(d)}${fmtDate(d)}\n` + items.map((j) => `• ${j.masa ? j.masa + " " : ""}${j.aktiviti}${j.lokasi ? " (" + j.lokasi + ")" : ""}`).join("\n")).join("\n");
+      if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast("Jadual disalin"));
+    };
+  };
+  function jadualForm(j) {
+    const last = [...S.jadual].sort(jadualSort).pop();
+    const defDate = j?.tarikh || last?.tarikh || S.dok.pergi_tarikh || today();
+    modal(`<h3>${j ? "Ubah" : "Tambah"} aktiviti</h3>
+      <div class="row">
+        <label class="f grow"><span>Tarikh</span><input type="date" id="m-t" value="${defDate}"></label>
+        <label class="f" style="width:120px"><span>Masa</span><input type="time" id="m-m" value="${esc(j?.masa)}"></label>
+      </div>
+      <label class="f"><span>Aktiviti</span><input type="text" id="m-a" value="${esc(j?.aktiviti)}" placeholder="cth: Ziarah Thoif"></label>
+      <label class="f"><span>Lokasi (pilihan)</span><input type="text" id="m-l" list="lokasi" value="${esc(j?.lokasi)}">
+        <datalist id="lokasi">${LOKASI.map((l) => `<option value="${esc(l)}">`).join("")}</datalist></label>
+      <label class="f"><span>Catatan (pilihan)</span><textarea id="m-c" placeholder="cth: Pakai ihram dari hotel, bawa air">${esc(j?.catatan)}</textarea></label>
+      <div class="row">${j ? `<button class="btn danger" id="m-del">Padam</button>` : ""}<button class="btn sec grow" data-close>Batal</button><button class="btn grow" id="m-ok">Simpan</button></div>
+      ${j ? "" : `<button class="btn sec block" id="m-again" style="margin-top:8px">Simpan & tambah lagi</button>`}`,
+    (m, close) => {
+      setTimeout(() => $("#m-a", m).focus(), 60);
+      const doSave = () => {
+        const aktiviti = $("#m-a", m).value.trim(); if (!aktiviti) { $("#m-a", m).focus(); return false; }
+        const o = { tarikh: $("#m-t", m).value, masa: $("#m-m", m).value, aktiviti, lokasi: $("#m-l", m).value.trim(), catatan: $("#m-c", m).value.trim() };
+        if (j) Object.assign(j, o); else S.jadual.push({ id: uid(), done: false, ...o });
+        save(); return true;
+      };
+      $("#m-ok", m).onclick = () => { if (doSave()) { close(); routes.jadual(); } };
+      if (!j) $("#m-again", m).onclick = () => {
+        if (!doSave()) return;
+        ["#m-m", "#m-a", "#m-l", "#m-c"].forEach((x) => ($(x, m).value = "")); $("#m-a", m).focus(); toast("Disimpan"); routes.jadual();
+      };
+      if (j) $("#m-del", m).onclick = () => { if (confirmBox("Padam aktiviti ini?")) { S.jadual = S.jadual.filter((x) => x !== j); save(); close(); routes.jadual(); } };
+    });
+  }
 
   /* ================= PANDUAN ================= */
   routes.panduan = ([id]) => {
@@ -254,6 +396,7 @@
       <div class="ar" lang="ar">${esc(b.ar)}</div>
       <div class="rumi">${esc(b.rumi)}</div>
       <div class="maksud">${esc(b.maksud)}</div>${alt}
+      ${b.audio ? `<audio controls preload="none" src="${esc(b.audio)}"></audio>` : ""}
     </div>`;
   }
   routes.bacaan = () => {
@@ -265,6 +408,7 @@
       <div id="senarai">${D.bacaan.map(doaCard).join("")}</div>`;
     const fs = (d) => { S.arSize = Math.max(18, Math.min(44, S.arSize + d)); document.documentElement.style.setProperty("--ar-size", S.arSize + "px"); save(); };
     $("#fs-").onclick = () => fs(-2); $("#fs\\+").onclick = () => fs(2);
+    view.querySelectorAll("audio").forEach((a) => a.addEventListener("play", () => view.querySelectorAll("audio").forEach((o) => o !== a && o.pause())));
     $("#cari").oninput = (e) => {
       const q = e.target.value.toLowerCase().trim();
       D.bacaan.forEach((b) => {
@@ -606,16 +750,19 @@
   routes.lagi = () => {
     setHeader("Lagi");
     const items = [
+      ["#/jadual", "🗓️", "Jadual Program"],
       ["#/checklist", "🧳", "Checklist Barang"],
       ["#/doa", "🤲", "Kiriman Doa"],
       ["#/belanja", "💰", "Perbelanjaan"],
       ["#/dokumen", "🗂️", "Maklumat Penting"],
       ["#/kaunter", "🔢", "Kaunter Tawaf & Sa'ie"],
       ["#/panduan/hukum", "⚖️", "Rukun, Wajib & Larangan Ihram"],
+      ["#/hubungi", "📞", "Hubungi Mantop"],
+      ["#/pakej", "🕋", "Pakej " + D.pakej.nama],
       ["#/tetapan", "⚙️", "Tetapan & Sandaran"],
     ];
     view.innerHTML = items.map(([h, i, t]) => `<a class="list-link" href="${h}"><span class="num">${i}</span><b class="grow">${t}</b><span class="chev">›</span></a>`).join("") +
-      `<p class="foot">${esc(D.brand.app)} · ${esc(D.brand.name)}</p>`;
+      `<p class="foot">${esc(D.brand.app)} · ${esc(D.brand.name)} ${esc(D.brand.cawangan)}</p>`;
   };
 
   routes.tetapan = () => {
@@ -664,7 +811,7 @@
       } catch (err) { toast("Fail sandaran tidak sah"); }
     };
     $("#wipe").onclick = async () => {
-      if (!confirmBox("Padam SEMUA data (checklist, amal, doa, belanja, dokumen, gambar)?")) return;
+      if (!confirmBox("Padam SEMUA data (jadual, checklist, amal, doa, belanja, dokumen, gambar)?")) return;
       S = defaults(); save(); try { await idb.clear(); } catch (e) {}
       toast("Semua data dipadam"); location.hash = "#/";
     };

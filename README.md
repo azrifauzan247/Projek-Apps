@@ -67,9 +67,11 @@ Web app (PWA) untuk jemaah umrah. Boleh dipasang di skrin utama telefon dan **be
 
 Alamat selepas deploy: `https://<nama-github>.github.io/Projek-Apps/umrah/`
 
-**Modul:** Panduan langkah demi langkah (persediaan → ihram → tawaf → sa'ie → tahallul → Madinah → wada') · Rukun, wajib & larangan ihram · Bacaan & doa (Arab, rumi, maksud, saiz tulisan boleh diubah) · Kaunter tawaf & sa'ie · Checklist barang · Mutaba'ah amal harian · Kiriman doa (tanda tempat didoakan + mesej makluman) · Perbelanjaan (SAR/RM, kadar tukaran, bajet) · Maklumat penting (pasport, visa, flight, hotel, mutawwif, kecemasan + gambar dokumen) · Sandaran / pulih data.
+**Modul:** Jadual program (diisi sendiri oleh jemaah ikut pakej) · Pakej *My 1st Time Umrah* + hotline (Panggil / WhatsApp) · Panduan langkah demi langkah (persediaan → ihram → tawaf → sa'ie → tahallul → Madinah → wada') · Rukun, wajib & larangan ihram · Bacaan & doa (Arab, rumi, maksud, saiz tulisan boleh diubah) · Kaunter tawaf & sa'ie · Checklist barang · Mutaba'ah amal harian · Kiriman doa (tanda tempat didoakan + mesej makluman) · Perbelanjaan (SAR/RM, kadar tukaran, bajet) · Maklumat penting (pasport, visa, flight, hotel, mutawwif, kecemasan + gambar dokumen) · Sandaran / pulih data.
 
-**Ubah kandungan:** semua teks panduan, doa, checklist dan medan ada dalam `public/umrah/data.js`.
+**Ubah kandungan:** semua teks panduan, doa, checklist, harga pakej, cerita CTA dan nombor hotline ada dalam `public/umrah/data.js`. Gambar dalam `public/umrah/img/`.
+
+**Audio doa:** letak fail (cth. `talbiyah.mp3`) dalam `public/umrah/audio/`, kemudian tambah `audio: "audio/talbiyah.mp3",` pada bacaan berkenaan dalam `data.js`. Butang main akan muncul secara automatik.
 Selepas mengubah fail, naikkan nombor `CACHE` dalam `public/umrah/sw.js` supaya telefon jemaah menerima versi baharu.
 
 > ⚠️ Kandungan agama (terutamanya teks Arab dan hukum) perlu disemak oleh mutawwif / ustaz sebelum diedarkan kepada jemaah.

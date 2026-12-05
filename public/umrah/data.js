@@ -4,9 +4,46 @@
 
 window.UMRAH_DATA = {
   brand: {
-    name: "Mantop Travel Ipoh",
+    name: "Mantop Travel & Tours",
+    cawangan: "Cawangan Ipoh",
     app: "Panduan Umrah",
-    tagline: "Teman ibadah anda di Tanah Suci",
+    tagline: "Rasai Kelainan Kembara Dengan Ilmu",
+    logo: "img/logo.png",
+  },
+
+  /* ---------- HOTLINE (nombor dalam format antarabangsa tanpa +) ---------- */
+  hotline: [
+    { nama: "Ustaz Aziz", tel: "601165123800", papar: "011-6512 3800" },
+    { nama: "Ustaz Anam", tel: "601115343800", papar: "011-1534 3800" },
+    { nama: "Ustaz Azri", tel: "60108434941", papar: "010-843 4941" },
+  ],
+  waMesej: "Assalamualaikum, saya berminat dengan pakej My 1st Time Umrah bersama Mantop Travel Cawangan Ipoh. Boleh kongsikan maklumat lanjut?",
+
+  /* ---------- PAKEJ (CTA) — kemas kini harga & tawaran di sini ---------- */
+  pakej: {
+    nama: "My 1st Time Umrah",
+    tempoh: "9 Hari 7 Malam",
+    harga: "RM 5,290",
+    poster: "img/poster-1st-time-umrah.jpg",
+    tajukCTA: "Kali pertama ke Tanah Suci?",
+    ringkasCTA: "Pakej My 1st Time Umrah · 9H7M dari RM 5,290. Percuma ziarah 3 bandar.",
+    cerita: [
+      "Menjejakkan kaki ke Tanah Suci buat kali pertama ialah impian setiap Muslim. Namun ramai yang berdebar: bagaimana mahu berihram, tawaf dan sa'ie dengan betul? Bagaimana kalau tersilap?",
+      "Kerana itu Mantop Travel Cawangan Ipoh menyediakan pakej My 1st Time Umrah, khas untuk anda yang pertama kali menunaikan umrah. Anda tidak bermusafir seorang diri. Dari kursus persediaan di Ipoh hingga ke hadapan Kaabah, anda dibimbing langkah demi langkah oleh mursyid yang berpengalaman.",
+      "Setiap jemaah mendapat Modul As-Salam, modul eksklusif umrah dan ibadah, supaya setiap langkah difahami, bukan sekadar diikut. Inilah maksud kami: Rasai Kelainan Kembara Dengan Ilmu.",
+      "Tiket, hotel, visa, pengangkutan, ziarah dan insurans semuanya telah diuruskan. Anda hanya perlu fokus kepada ibadah. Sebagai bonus, nikmati ziarah percuma ke 3 bandar bersejarah: Thoif, Jeddah dan Badar.",
+    ],
+    ziarah: ["Thoif", "Jeddah", "Badar"],
+    kelebihan: [
+      ["🕋", "Pakej Lengkap", "Tiket, hotel, visa, pengangkutan, ziarah & insurans"],
+      ["👥", "Bimbingan Pakej", "Bersama mursyid berpengalaman"],
+      ["📖", "Modul As-Salam", "Modul eksklusif umrah & ibadah"],
+      ["🛡️", "Kemudahan Terjamin", "Keselesaan & perjalanan terurus"],
+    ],
+    tokoh: [
+      { nama: "Ustaz Aziz", peranan: "Pengurus Mantop Cawangan Ipoh", foto: "img/ustaz-aziz.jpg" },
+      { nama: "YB Ustaz Zamri", peranan: "Duta Mantop Travel & Tours" },
+    ],
   },
 
   /* ---------- PANDUAN LANGKAH DEMI LANGKAH ---------- */
@@ -467,7 +504,6 @@ window.UMRAH_DATA = {
         ["ketua", "Ketua kumpulan / bilik"],
         ["ketua_tel", "Telefon ketua", "tel"],
         ["bas", "No. bas / kumpulan"],
-        ["agensi_tel", "Telefon Mantop Travel", "tel"],
       ],
     },
     {
