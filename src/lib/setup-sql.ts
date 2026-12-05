@@ -51,7 +51,8 @@ create table if not exists reports (
   created_by text not null default '', created_at text not null default ''
 );
 -- Pantauan Pengarah
-id bigint generated always as identity primary key,
+create table if not exists watch_items (
+  id bigint generated always as identity primary key,
   title text not null,
   notes text not null default '',
   task_id bigint references tasks(id) on delete set null,
