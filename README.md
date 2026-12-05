@@ -38,7 +38,7 @@ Pilih nama anda pada kali pertama supaya kemas kini direkodkan atas nama anda (b
 npm install
 npm run dev          # http://localhost:3000
 npm run build        # hasil statik dalam out/
-npm test             # ujian logik terhadap Postgres (PGURL=postgres://... )
+npm test             # ujian skema SQL + logik terhadap Postgres kosong (PGURL=postgres://... ); juga dijalankan di CI sebelum deploy
 ```
 
 ## Halaman RSVP (jemputan awam)
