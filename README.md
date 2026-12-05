@@ -58,3 +58,20 @@ Halaman jemputan bergaya kad kahwin dengan tema laut, muzik latar, gelembung dan
 **Carian surat (terkini):** jalankan `supabase/surat3.sql` sekali. Carian terus membaca nama fail yang dimuat naik (contoh `SURAT JEMPUTAN ANUGERAH 2026 - FALISHA (TM).pdf` dibaca sebagai nama FALISHA, kod TM). Ibu bapa cukup menaip satu perkataan (minimum 3 huruf, permulaan perkataan sepadan), maksimum 10 padanan. Tiada langkah "bina carian" dan tiada muat naik semula diperlukan.
 
 **Kehadiran RSVP (admin):** jalankan `supabase/rsvp2.sql` sekali. Halaman admin kemudian memaparkan jumlah keluarga hadir, jumlah hadirin, tidak hadir, bawa lebih 3 orang dan status yuran, dengan tapis dan carian. Hanya RSVP terkini bagi setiap pelajar dikira.
+
+---
+
+# Panduan Umrah · Mantop Travel Ipoh (`public/umrah/`)
+
+Web app (PWA) untuk jemaah umrah. Boleh dipasang di skrin utama telefon dan **berfungsi tanpa internet**. Tiada login: data setiap jemaah disimpan dalam telefon mereka sendiri.
+
+Alamat selepas deploy: `https://<nama-github>.github.io/Projek-Apps/umrah/`
+
+**Modul:** Jadual program (diisi sendiri oleh jemaah ikut pakej) · Pakej *My 1st Time Umrah* + hotline (Panggil / WhatsApp) · Panduan langkah demi langkah (persediaan → ihram → tawaf → sa'ie → tahallul → Madinah → wada') · Rukun, wajib & larangan ihram · Bacaan & doa (Arab, rumi, maksud, saiz tulisan boleh diubah) · Kaunter tawaf & sa'ie · Checklist barang · Mutaba'ah amal harian · Kiriman doa (tanda tempat didoakan + mesej makluman) · Perbelanjaan (SAR/RM, kadar tukaran, bajet) · Maklumat penting (pasport, visa, flight, hotel, mutawwif, kecemasan + gambar dokumen) · Sandaran / pulih data.
+
+**Ubah kandungan:** semua teks panduan, doa, checklist, harga pakej, cerita CTA dan nombor hotline ada dalam `public/umrah/data.js`. Gambar dalam `public/umrah/img/`.
+
+**Audio doa:** letak fail (cth. `talbiyah.mp3`) dalam `public/umrah/audio/`, kemudian tambah `audio: "audio/talbiyah.mp3",` pada bacaan berkenaan dalam `data.js`. Butang main akan muncul secara automatik.
+Selepas mengubah fail, naikkan nombor `CACHE` dalam `public/umrah/sw.js` supaya telefon jemaah menerima versi baharu.
+
+> ⚠️ Kandungan agama (terutamanya teks Arab dan hukum) perlu disemak oleh mutawwif / ustaz sebelum diedarkan kepada jemaah.

@@ -1,0 +1,16 @@
+{
+  "name": "Panduan Umrah · Mantop Travel Cawangan Ipoh",
+  "short_name": "Umrah Mantop",
+  "description": "Panduan umrah, bacaan, checklist, mutaba'ah amal, kiriman doa, perbelanjaan dan maklumat penting.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#0d5c46",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
